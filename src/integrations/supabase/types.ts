@@ -24,6 +24,7 @@ export type Database = {
           is_double: boolean | null
           predictions: string[]
         }
+        ComputedFields: never
         Insert: {
           bet_id?: string | null
           created_at?: string
@@ -79,21 +80,22 @@ export type Database = {
           created_at: string
           id: string
           round_id: string
-          summaries: Json
+          summaries: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           chat_id: string
           created_at?: string
           id?: string
           round_id: string
-          summaries: Json
+          summaries: NonNullable<Json>
         }
         Update: {
           chat_id?: string
           created_at?: string
           id?: string
           round_id?: string
-          summaries?: Json
+          summaries?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -121,6 +123,7 @@ export type Database = {
           result: string | null
           round_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_result?: string | null
           away_team: string
@@ -175,6 +178,7 @@ export type Database = {
           league_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -204,6 +208,7 @@ export type Database = {
           join_code: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -225,6 +230,7 @@ export type Database = {
           league_id: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -257,6 +263,7 @@ export type Database = {
           round_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hits?: number
@@ -283,21 +290,22 @@ export type Database = {
           created_at: string
           id: string
           round_id: string
-          summaries: Json
+          summaries: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           chat_id: string
           created_at?: string
           id?: string
           round_id: string
-          summaries: Json
+          summaries: NonNullable<Json>
         }
         Update: {
           chat_id?: string
           created_at?: string
           id?: string
           round_id?: string
-          summaries?: Json
+          summaries?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -315,6 +323,7 @@ export type Database = {
           canonical: string
           id: number
         }
+        ComputedFields: never
         Insert: {
           alias: string
           canonical: string
@@ -337,6 +346,7 @@ export type Database = {
           start_date: string
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deadline: string
@@ -366,6 +376,7 @@ export type Database = {
           submitted_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -406,6 +417,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
