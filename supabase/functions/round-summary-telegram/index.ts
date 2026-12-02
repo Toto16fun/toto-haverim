@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { buildHistoryBlock } from '../_shared/history.ts'
 
 // Generates a witty Hebrew round summary with Lovable AI and sends it to Telegram.
 //
@@ -63,11 +64,11 @@ Deno.serve(async (req) => {
     )
 
     // 1. Resolve the round
-    let round: { id: string; round_number: number } | null = null
+    let round: { id: string; round_number: number; deadline: string } | null = null
     if (roundId) {
       const { data, error } = await supabase
         .from('toto_rounds')
-        .select('id, round_number')
+        .select('id, round_number, deadline')
         .eq('id', roundId)
         .single()
       if (error || !data) return json({ error: 'Round not found' }, 404)
@@ -75,7 +76,7 @@ Deno.serve(async (req) => {
     } else {
       const { data, error } = await supabase
         .from('toto_rounds')
-        .select('id, round_number')
+        .select('id, round_number, deadline')
         .eq('status', 'finished')
         .order('round_number', { ascending: false })
         .limit(1)
@@ -209,6 +210,8 @@ Deno.serve(async (req) => {
         })
         .join('\n')
 
+      const historyBlock = await buildHistoryBlock(supabase, round.deadline, leagueUserIds, userName)
+
       const prompt = `אתה כתב ספורט סתלבטי ומצחיק של קבוצת חברים שמהמרים על טוטו 16. כתוב בעברית, קליל, עם הומור וצחוק על החשבון של המשתתפים — אבל בטעם טוב.
 
 חוקי דיוק — קריטי, אסור לחרוג:
@@ -217,7 +220,7 @@ Deno.serve(async (req) => {
 - לפני כל טענה על "מי הימר מה" — בדוק את פירוט המשחקים המופיע למטה. אל תכתוב "רק X הימר" אלא אם בפירות המשחק באמת רק X בחר את הבחירה הזאת.
 - אין להוסיף מידע חיצוני על הקבוצות (טבלה, פציעות, מאמנים, היסטוריה) — אתה לא יודע אותו.
 - אם אינך בטוח בעובדה — פשוט אל תכתוב אותה. עדיף לוותר על בדיחה מאשר להמציא פרטים.
-- כל הנתונים למטה שייכים אך ורק למחזור ${round.round_number}. אסור להזכיר משחקים, קבוצות, בחירות או אירועים ממחזורים קודמים.
+- כל הנתונים למטה שייכים אך ורק למחזור ${round.round_number}. אסור להזכיר משחקים, קבוצות או בחירות ממחזורים קודמים. מהמחזורים הקודמים מותר להשתמש רק בבלוק ההיסטוריה המחושב למטה.
 - כל שם קבוצה שאתה מזכיר חייב להופיע מילה במילה בפירוט המשחקים למטה.
 - אין לטעון שמישהו שלח טוטומט/מילוי אוטומטי אלא אם זה כתוב במפורש בנתונים.
 
@@ -236,6 +239,8 @@ Deno.serve(async (req) => {
 דניאל: חציל וחייזר. מחזיק בשיא הקבוצה 15/16, שנפל במשחק האחרון של אום אל פאחם נגד בני יהודה בדקה ה-82. יציב בשנתיים האחרונות אבל קצת אפור. עובד בוויקס שנים רבות מאוד, חיים נשענים על וויקס ועל אשתו מיכל.
 
 תומר: הקפטן הבלתי מעורער, מחזיק את הקבוצה חיה ובועטת כבר שנים. יציב אבל אפרורי. אוהד טוטנהאם ומכבי תל אביב. חולה פרמייר ליג. נוטה לשלוח את הטפסים מהשירותים בקקי בוקר כי זה זמן הריכוז הטוב ביותר ביום.
+
+${historyBlock}
 
 נתוני מחזור ${round.round_number} בליגה "${leagueName(leagueId)}":
 

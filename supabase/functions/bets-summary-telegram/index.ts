@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { buildHistoryBlock } from '../_shared/history.ts'
 
 // Sends a short, funny Hebrew "bets recap" to Telegram right after a round locks.
 // Highlights only the interesting bits: unique picks, X-lovers, totomats, doubles.
@@ -52,11 +53,11 @@ Deno.serve(async (req) => {
     )
 
     // 1. Resolve the round
-    let round: { id: string; round_number: number } | null = null
+    let round: { id: string; round_number: number; deadline: string } | null = null
     if (roundId) {
       const { data, error } = await supabase
         .from('toto_rounds')
-        .select('id, round_number')
+        .select('id, round_number, deadline')
         .eq('id', roundId)
         .single()
       if (error || !data) return json({ error: 'Round not found' }, 404)
@@ -197,6 +198,8 @@ Deno.serve(async (req) => {
         }
       }
 
+      const historyBlock = await buildHistoryBlock(supabase, round.deadline, leagueUserIds, userName)
+
       const prompt = `אתה כתב ספורט סתלבטי ומצחיק של קבוצת חברים שמהמרים על טוטו 16. כתוב בעברית, קליל, עם הומור — בטעם טוב.
 
 חוקי דיוק — קריטי, אסור לחרוג:
@@ -205,7 +208,7 @@ Deno.serve(async (req) => {
 - לפני טענה כמו "רק X הימר" — בדוק בפירוט ובעובדות המחושבות למטה שזה נכון.
 - אין להוסיף מידע חיצוני על הקבוצות (טבלה, פציעות, מאמנים) — אתה לא יודע אותו.
 - אם אינך בטוח בעובדה — אל תכתוב אותה.
-- כל הנתונים למטה שייכים אך ורק למחזור ${round.round_number}. אסור בתכלית האיסור להזכיר משחקים, קבוצות, בחירות או אירועים ממחזורים קודמים, גם אם אתה "זוכר" אותם.
+- כל הנתונים למטה שייכים אך ורק למחזור ${round.round_number}. אסור בתכלית האיסור להזכיר משחקים, קבוצות או בחירות ממחזורים קודמים, גם אם אתה "זוכר" אותם. מהמחזורים הקודמים מותר להשתמש רק בבלוק ההיסטוריה המחושב למטה.
 - כל שם קבוצה שאתה מזכיר חייב להופיע מילה במילה ברשימת המשחקים למטה.
 - אין לטעון שמישהו שלח טוטומט/מילוי אוטומטי אלא אם כתוב במפורש "הטור מולא אוטומטית (טוטומט)" ליד שמו בסטטיסטיקות.
 
@@ -218,6 +221,8 @@ Deno.serve(async (req) => {
 עילאי: אוהד מכבי ת"א שרוף, אוהב פרמייר ליג. לפעמים הגיוני מדי.
 דניאל: חציל וחייזר. מחזיק שיא הקבוצה 15/16. עובד בוויקס שנים רבות, חיים נשענים על וויקס ועל אשתו מיכל.
 תומר: הקפטן הבלתי מעורער. יציב אבל אפרורי. אוהד טוטנהאם ומכבי ת"א, חולה פרמייר ליג. שולח טפסים מהשירותים בבוקר.
+
+${historyBlock}
 
 מחזור ${round.round_number} ננעל! כל הטורים הוגשו בליגה "${leagueName(leagueId)}". הנה מה שכולם הימרו:
 
