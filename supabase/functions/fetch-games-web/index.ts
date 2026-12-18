@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
 
     // 1. Scrape the fixtures page
     console.log('Scraping', url)
-    const scrapeRes = await fetch('https://api.firecrawl.dev/v1/scrape', {
+    const scrapeRes = await fetch('https://api.firecrawl.dev/v2/scrape', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${firecrawlKey}`,
